@@ -9,17 +9,21 @@
   </head>
   <body data-debug="off">
     <!--
-      OUR CORE INTERACTION (storyboard steps 2-6), mocked:
-        2. the agent "analyses" the milks on the shelf (a few seconds)
-        3. it highlights the 2 best matches with a tag under each (translated name, price, protein)
-        4. the user picks one ("Brand 1" / "Brand 2", or points at / looks at the carton)
-           or says "Neither" -> the next 2 options
+      OUR CORE INTERACTION (storyboard steps 1-6 of deliverable 2), mocked:
+        1. the user walks down the aisle; the shopping list hangs low on the left (body-locked)
+        2. in the milk aisle (4 m before the shelf) the agent "analyses" the milks (a few seconds,
+           shows count + criteria), so the user decides while walking, as in the user journey
+        3. two option cards in the assistant panel (translated name, price, protein); the same two
+           milks are highlighted on the shelf with the same number
+        4. the user says "Brand 1" / "Brand 2" (or clicks a card's carton) or "Neither" -> next 2
+           options; the panel echoes what it heard ("You said ...")
         4a. after choosing: "Save it" as default for next time, or "Not now"
-        6. the chosen carton stays highlighted, the shopping list is updated
+        5. arrows on the floor lead to the chosen milk
+        6. the chosen carton is highlighted; clicking it puts it into the trolley, the list is updated
       Voice is simulated with buttons. Works with mouse, Quest controllers (trigger),
       hand pinch and gaze dwell (add ?input=gaze to the URL).
 
-      UNITS: 1 unit = 1 metre, Y up, the user starts at 0 0 0 looking towards -Z.
+      UNITS: 1 unit = 1 metre, Y up, the user starts at 0 0 4.5 looking towards -Z.
       Product data (names, prices, protein) is written on each carton below: change it freely.
       The bundled font only supports plain ASCII: write EUR, no umlauts.
     -->
@@ -35,41 +39,56 @@
 
       <!-- CAMERA RIG, same as in the course example (trigger = click, left thumbstick = walk). -->
       <a-entity id="rig" position="0 0 4.5" wasd-controls thumbstick-move="hand: #left-hand">
-        <a-entity id="head" camera position="0 1.6 0" look-controls>
-          <!-- THE ASSISTANT: head-locked (child of #head), 1 m in front of the eyes and above
-               the centre of view. The whole #assistant moves with the head, so the button events still
-               bubble up to milk-assistant. The buttons stand in for the voice commands. -->
-          <a-entity
-            id="assistant"
-            position="0 0.28 -1"
-            milk-assistant="panel: #milk-panel; list: #shopping-list; cart: #cart; delay: 2500; compared: 6;
-                            rounds: milk-1 milk-2, milk-5 milk-3, milk-4 milk-6;
-                            tags: Best price/More protein, Cheaper/Organic, Lactose-free/Vegan;
-                            items: Milk, Eggs, Apples, Bread, Sugar, Cheese, Carrots, Yogurts"
-          >
-            <a-entity
-              id="milk-panel"
-              face-camera="yOnly: true"
-              hint-card="title: Milk; text: ...; accent: #2f8cff; width: 0.66; height: 0.56"
-            >
-              <a-entity id="btn-1" hint-button="label: Brand 1; event: pick-0; width: 0.19" position="-0.21 -0.22 0.01"></a-entity>
-              <a-entity id="btn-2" hint-button="label: Brand 2; event: pick-1; width: 0.19" position="0 -0.22 0.01"></a-entity>
-              <a-entity id="btn-3" hint-button="label: Neither; event: neither; width: 0.19" position="0.21 -0.22 0.01"></a-entity>
-            </a-entity>
-          </a-entity>
-
-          <!-- SHOPPING LIST: head-locked (child of #head), 1 m in front of the eyes, on the left
-               (step 1 of the storyboard). -->
-          <a-entity
-            id="shopping-list"
-            position="-0.75 0 -1"
-            face-camera="yOnly: true"
-            hint-card="title: Shopping list; text: ...; accent: #5fd38d; width: 0.42; height: 0.38"
-          ></a-entity>
-        </a-entity>
+        <a-entity id="head" camera position="0 1.6 0" look-controls></a-entity>
         <a-entity id="left-hand" laser-controls="hand: left" raycaster="objects: .interactive"></a-entity>
         <a-entity id="right-hand" laser-controls="hand: right" raycaster="objects: .interactive"></a-entity>
       </a-entity>
+
+      <!-- AI-generated (Claude, 2026-12-15): assistant panel + shopping list anchoring - not adapted -->
+      <!-- THE ASSISTANT: follows you with a delay (lazy-follow), 1.1 m away and 15 cm above eye
+           height (just high enough that the milk shelf stays visible below it from the aisle).
+           Lecture 6: UI at about 60-120 cm, not too high; a HUD can have "simulated inertia".
+           Quest test 26.11: head-locked at 1 m / 28 cm up it was too high and hard to read; lower
+           it covered the milks, and head gaze could not reach its buttons. Now it turns with you
+           left/right but keeps its height when you look down at the shelf or at the list.
+           deadZone = how far you can look away before it follows (0-5 almost head-locked, 30 calm). -->
+      <a-entity
+        id="assistant"
+        lazy-follow="distance: 1.1; height: 0.15; deadZone: 20; speed: 3"
+        milk-assistant="panel: #milk-panel; list: #shopping-list; cart: #cart; delay: 2500; compared: 6;
+                        rounds: milk-1 milk-2, milk-5 milk-3, milk-4 milk-6;
+                        tags: Best price/More protein, Cheaper/Organic, Lactose-free/Vegan;
+                        items: Milk, Eggs, Apples, Bread, Sugar, Cheese, Carrots, Yogurts;
+                        start: #shelf; startDistance: 4; guide: #guide"
+      >
+        <a-entity
+          id="milk-panel"
+          face-camera="yOnly: true"
+          hint-card="title: Milk; text: ...; accent: #2f8cff; width: 0.66; height: 0.56"
+        >
+          <a-entity id="btn-1" hint-button="label: Brand 1; event: pick-0; width: 0.19" position="-0.21 -0.22 0.01"></a-entity>
+          <a-entity id="btn-2" hint-button="label: Brand 2; event: pick-1; width: 0.19" position="0 -0.22 0.01"></a-entity>
+          <a-entity id="btn-3" hint-button="label: Neither; event: neither; width: 0.19" position="0.21 -0.22 0.01"></a-entity>
+        </a-entity>
+      </a-entity>
+
+      <!-- SHOPPING LIST: body-locked, low on the left, like a "tool belt" (Lecture 6: body-
+           stabilised content; anchor frequent controls to the body). It comes along when you walk
+           or turn your whole body, but not when you only move your head (deadZone: 60), so it is
+           not always in view: look down-left (about waist height) to read it. Quest test 26.11:
+           head-locked in front of the eyes it was in the way. -->
+      <a-entity id="list-anchor" lazy-follow="distance: 0.75; height: -0.65; deadZone: 60; speed: 2">
+        <a-entity
+          id="shopping-list"
+          position="-0.4 0 0"
+          rotation="-40 25 0"
+          hint-card="title: Shopping list; text: ...; accent: #5fd38d; width: 0.42; height: 0.38"
+        ></a-entity>
+      </a-entity>
+
+      <!-- GUIDANCE (storyboard step 5): chevrons on the floor lead to the chosen milk. -->
+      <a-entity id="guide" guide-arrows></a-entity>
+      <!-- End of AI-generated code -->
 
       <!-- SHOPPING TROLLEY: rolls along on the floor in front of the user (cart-follow).
            The chosen milk is put in here when the user clicks it on the shelf. -->
