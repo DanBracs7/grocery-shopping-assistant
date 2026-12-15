@@ -66,13 +66,37 @@ AFRAME.registerComponent('hint-card', {
     this.syncButtons();
   },
 
-  update() {
+  update(oldData) {
     const d = this.data;
+    // AI-generated (Claude, 2026-12-15): allow resizing at runtime - not adapted
+    // Our assistant panel changes its height per state (short while walking, tall with the
+    // option cards), so the size must be changeable after init, not only in init.
+    if (
+      oldData.height !== undefined &&
+      (oldData.width !== d.width || oldData.height !== d.height)
+    ) {
+      this.layout();
+    }
+    // End of AI-generated code
     this.stripe.setAttribute('material', { shader: 'flat', color: d.accent });
     this.title.setAttribute('text', 'value', d.title);
     this.body.setAttribute('text', 'value', d.text);
     this.tagEl.setAttribute('text', { value: d.tag.toUpperCase(), color: d.accent });
   },
+
+  // AI-generated (Claude, 2026-12-15): rebuild panel, stripe and text positions for a new size - not adapted
+  layout() {
+    const { width: w, height: h } = this.data;
+    const panel = this.el.getObject3D('panel');
+    panel.geometry.dispose();
+    panel.geometry = roundedRect(w, h, 0.02);
+    this.stripe.setAttribute('geometry', `primitive: plane; width: 0.014; height: ${h - 0.03}`);
+    this.stripe.setAttribute('position', `${-w / 2 + 0.012} 0 0.001`);
+    this.title.setAttribute('position', `${-w / 2 + 0.04} ${h / 2 - 0.03} 0.002`);
+    this.body.setAttribute('position', `${-w / 2 + 0.04} ${h / 2 - 0.08} 0.002`);
+    this.tagEl.setAttribute('position', `${w / 2 - 0.03} ${h / 2 - 0.03} 0.002`);
+  },
+  // End of AI-generated code
 
   addChild(attrs) {
     const child = document.createElement('a-entity');

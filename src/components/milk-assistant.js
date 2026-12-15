@@ -1,8 +1,10 @@
 // milk-assistant — the core interaction of our app (storyboard steps 2-6) as a small state machine.
 //
-//   analysing --(delay)--> options --"Brand 1/2" or click on a highlighted carton--> chosen
-//                            |                                                         |
-//                            +--"Neither"--> next 2 options (or "nothing else fits")   +--"Save it" / "Not now"--> done
+//   waiting --(user reaches the shelf)--> analysing --(delay)--> options --"Brand 1/2"--> chosen
+//                                                                 |                         |
+//                     next 2 options (or "nothing else fits") <--"Neither"   "Save it" / "Not now"
+//                                                                                           v
+//                                         done (pick up the highlighted milk -> it goes into the trolley)
 //
 // Everything is mocked: the "comparison" is a fixed list of rounds written in the HTML, and the
 // voice commands ("Brand 1", "Neither", "Save it") are buttons that work with mouse, controller
@@ -18,6 +20,10 @@ import { TEXT_BASE } from '../utils/url-params.js';
 
 const THREE = AFRAME.THREE;
 
+// AI-generated (Claude, 2026-12-15): panel heights in metres - not adapted
+const PANEL_HEIGHT = { waiting: 0.17, analysing: 0.17, options: 0.56, chosen: 0.56, none: 0.28, done: 0.3 };
+// End of AI-generated code
+
 AFRAME.registerComponent('milk-assistant', {
   schema: {
     panel: { type: 'selector' },
@@ -28,14 +34,19 @@ AFRAME.registerComponent('milk-assistant', {
     tags: { type: 'array', default: [] }, // each round: two tag titles separated by "/"
     items: { type: 'array', default: ['Milk'] }, // shopping list, the first item is the milk
     cart: { type: 'selector' }, // the shopping trolley (shopping-cart); the chosen milk goes in there
+    // AI-generated (Claude, 2026-12-15): start at the shelf + guidance arrows - not adapted
+    start: { type: 'selector' }, // the milk shelf: the analysis starts when the user gets near it
+    startDistance: { default: 4 }, // metres (on the floor) between the head and the shelf
+    guide: { type: 'selector' }, // guide-arrows entity (storyboard step 5)
+    // End of AI-generated code
   },
 
   init() {
     this.buttons = ['#btn-1', '#btn-2', '#btn-3'].map((id) => this.data.panel.querySelector(id));
     this.cartons = () => [...this.el.sceneEl.querySelectorAll('[milk-carton]')];
     // Two option cards INSIDE the panel (storyboard step 3): a small milk picture, the tag,
-    // the English name, the price and the protein. The real cartons on the shelf are NOT
-    // highlighted at this point; only the chosen one is highlighted afterwards (step 6).
+    // the English name, the price and the protein. The same two cartons are also highlighted
+    // on the shelf, with the same number on their tag, so the user can find them (see showOptions).
     this.cards = [-0.155, 0.155].map((x) => this.buildCard(x));
     // After the choice: one bigger card with the chosen milk, in the middle of the panel.
     this.chosenCard = this.buildCard(0);
@@ -46,17 +57,29 @@ AFRAME.registerComponent('milk-assistant', {
     this.move = null; // the carton flying into the trolley: { carton, from, t }
     this.inCart = null; // the carton that is in the trolley
     this.tmp = new THREE.Vector3();
+    // AI-generated (Claude, 2026-12-15): "You said" feedback + proximity check - not adapted
+    // Journey stage 4: the store is noisy, so the user sees what the assistant understood.
+    this.heard = this.buildHeard();
+    this.headPos = new THREE.Vector3();
+    this.shelfPos = new THREE.Vector3();
+    // End of AI-generated code
 
     // Button events (bubble up from the buttons) and clicks on highlighted cartons.
+    // AI-generated (Claude, 2026-12-15): each voice command is first echoed with say() - not adapted
+    const voice = (phrase, action) => () => {
+      this.say(phrase);
+      action();
+    };
     this.handlers = {
-      'pick-0': () => this.choose(this.candidates[0]),
-      'pick-1': () => this.choose(this.candidates[1]),
-      neither: () => this.showOptions(this.round + 1),
-      'first-again': () => this.showOptions(0),
-      'save-it': () => this.finish(true),
-      'not-now': () => this.finish(false),
+      'pick-0': voice('Brand 1', () => this.choose(this.candidates[0])),
+      'pick-1': voice('Brand 2', () => this.choose(this.candidates[1])),
+      neither: voice('Neither', () => this.showOptions(this.round + 1)),
+      'first-again': voice('Again', () => this.showOptions(0)),
+      'save-it': voice('Save it', () => this.finish(true)),
+      'not-now': voice('Not now', () => this.finish(false)),
       restart: () => this.restart(),
     };
+    // End of AI-generated code
     Object.entries(this.handlers).forEach(([evt, fn]) => this.el.addEventListener(evt, fn));
     // Clicking a carton: in the options state it chooses it; after the choice, clicking the
     // highlighted carton picks it up and puts it in the trolley (storyboard step 6).
@@ -80,10 +103,37 @@ AFRAME.registerComponent('milk-assistant', {
     this.putBack();
     this.renderList();
     this.cartons().forEach((c) => c.components['milk-carton'].reset());
-    this.setState('analysing', 'Milk', 'Comparing the milks on this shelf...', []);
+    clearTimeout(this.timer);
+    // AI-generated (Claude, 2026-12-15): wait until the user gets near the shelf - not adapted
+    this.data.guide?.components['guide-arrows']?.hide();
+    if (this.data.start && !this.nearShelf()) {
+      // Storyboard step 1: the user walks down the aisle with the shopping list. The comparison
+      // starts a few metres before the shelf, so the choice is made while walking and the
+      // arrows (step 5) then lead the user to the product, as in the user journey.
+      this.setState('waiting', 'Milk', 'Walk down the aisle.\nI compare the milks when you get close.', []);
+    } else {
+      this.analyse();
+    }
+  },
+
+  // Storyboard step 2. Journey stage 2: while he waits, show how many products are compared
+  // and by which criteria, so the waiting does not feel empty.
+  analyse() {
+    this.setState('analysing', 'Milk', `Comparing ${this.data.compared} milks: price, protein...`, []);
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.showOptions(0), this.data.delay);
   },
+
+  // Is the user's head within startDistance of the shelf (measured on the floor)?
+  nearShelf() {
+    const camera = this.el.sceneEl.camera;
+    if (!camera || !this.data.start) return false;
+    camera.getWorldPosition(this.headPos);
+    this.data.start.object3D.getWorldPosition(this.shelfPos);
+    const d = Math.hypot(this.headPos.x - this.shelfPos.x, this.headPos.z - this.shelfPos.z);
+    return d <= this.data.startDistance;
+  },
+  // End of AI-generated code
 
   showOptions(round) {
     this.cartons().forEach((c) => c.components['milk-carton'].reset());
@@ -99,7 +149,15 @@ AFRAME.registerComponent('milk-assistant', {
     const ids = this.data.rounds[round].trim().split(/\s+/);
     const tags = (this.data.tags[round] || 'Option 1/Option 2').split('/');
     this.candidates = ids.map((id) => this.el.sceneEl.querySelector(`#${id}`));
-    this.candidates.forEach((c, i) => this.fillCard(this.cards[i], c, `${i + 1} - ${tags[i]}`));
+    this.candidates.forEach((c, i) => {
+      this.fillCard(this.cards[i], c, `${i + 1} - ${tags[i]}`); // card in the panel
+      // AI-generated (Claude, 2026-12-15): highlight both options on the shelf too - not adapted
+      // Same number and title as the card ("1 - Best price"), so card and carton belong together
+      // without remembering anything (working memory limits, Hornbaek et al. 2025, pp. 91-92).
+      // The highlighted cartons are also clickable / gaze-selectable (milk-carton recommend()).
+      c.components['milk-carton'].recommend(`${i + 1} - ${tags[i]}`);
+      // End of AI-generated code
+    });
     this.setState(
       'options',
       round === 0 ? 'Milk: 2 best matches' : `Milk: ${left} options left`,
@@ -116,6 +174,7 @@ AFRAME.registerComponent('milk-assistant', {
     this.chosen = carton;
     this.cartons().forEach((c) => c !== carton && c.components['milk-carton'].reset());
     carton.components['milk-carton'].recommend('Your choice', true); // step 6: highlighted, can be picked up
+    this.data.guide?.components['guide-arrows']?.show(carton); // step 5 (AI-generated, Claude, 2026-12-15)
     this.fillCard(this.chosenCard, carton, 'Your choice');
     const name = carton.getAttribute('milk-carton').en;
     this.setState('chosen', `Added: ${name}`, 'Save it as your default milk?\nNext time I pick it directly.', [
@@ -147,6 +206,7 @@ AFRAME.registerComponent('milk-assistant', {
       this.home.set(carton, { pos: carton.object3D.position.clone(), quat: carton.object3D.quaternion.clone() });
     }
     carton.components['milk-carton'].reset(); // no frame, no tag, not clickable any more
+    this.data.guide?.components['guide-arrows']?.hide(); // arrived (AI-generated, Claude, 2026-12-15)
     this.move = { carton, from: carton.object3D.getWorldPosition(new THREE.Vector3()), t: 0 };
     this.inCart = carton;
     if (this.state === 'done') this.showDone();
@@ -164,6 +224,7 @@ AFRAME.registerComponent('milk-assistant', {
 
   // Every frame: keep the picked carton in the trolley (the trolley moves with the user).
   tick(time, dt) {
+    if (this.state === 'waiting' && this.nearShelf()) this.analyse(); // AI-generated (Claude, 2026-12-15)
     if (!this.inCart || !this.data.cart) return;
     const carton = this.inCart;
     const cart = this.data.cart.object3D;
@@ -220,12 +281,46 @@ AFRAME.registerComponent('milk-assistant', {
     card.infoText.setAttribute('text', 'value', `${Number(d.price).toFixed(2)} EUR\n${d.protein} g protein`);
   },
 
+  // AI-generated (Claude, 2026-12-15): "You said" bubble under the panel - not adapted
+  // A small dark label just below the panel that shows the recognised command for 2.5 s.
+  buildHeard() {
+    const bubble = document.createElement('a-entity');
+    bubble.setAttribute('position', '0 -0.335 0.003');
+    bubble.setAttribute('visible', false);
+    bubble.setAttribute('geometry', 'primitive: plane; width: 0.36; height: 0.06');
+    bubble.setAttribute('material', 'shader: flat; color: #14181f; opacity: 0.85; transparent: true');
+    bubble.text = document.createElement('a-entity');
+    bubble.text.setAttribute('position', '0 0 0.002');
+    bubble.text.setAttribute('text', {
+      ...TEXT_BASE, value: '', color: '#7fc4ff', align: 'center', anchor: 'center', width: 0.34, wrapCount: 24,
+    });
+    bubble.appendChild(bubble.text);
+    this.data.panel.appendChild(bubble);
+    return bubble;
+  },
+
+  // Show what the assistant "heard" (the buttons stand in for voice commands).
+  say(phrase) {
+    this.heard.text.setAttribute('text', 'value', `You said: "${phrase}"`);
+    this.heard.setAttribute('visible', true);
+    clearTimeout(this.heardTimer);
+    this.heardTimer = setTimeout(() => this.heard.setAttribute('visible', false), 2500);
+  },
+  // End of AI-generated code
+
   // Update the panel text and up to three buttons: [[label, event], ...]
   setState(state, title, text, buttons) {
     this.state = state;
     this.cards.forEach((card) => card.setAttribute('visible', state === 'options'));
     this.chosenCard.setAttribute('visible', state === 'chosen');
-    this.data.panel.setAttribute('hint-card', { title, text });
+    // AI-generated (Claude, 2026-12-15): panel height per state - not adapted
+    // Only as tall as its content: a short panel while walking and waiting blocks less of the
+    // aisle (journey stage 5: "the display may block his view"; Lecture 6: avoid clutter).
+    const height = PANEL_HEIGHT[state] ?? 0.56;
+    this.data.panel.setAttribute('hint-card', { title, text, height });
+    this.buttons.forEach((btn) => btn.object3D.position.setY(-height / 2 + 0.06)); // bottom row
+    this.heard.object3D.position.setY(-height / 2 - 0.055); // just below the panel
+    // End of AI-generated code
     this.buttons.forEach((btn, i) => {
       const cfg = buttons[i];
       if (cfg) btn.setAttribute('hint-button', { label: cfg[0], event: cfg[1] });
@@ -247,6 +342,7 @@ AFRAME.registerComponent('milk-assistant', {
 
   remove() {
     clearTimeout(this.timer);
+    clearTimeout(this.heardTimer);
     Object.entries(this.handlers).forEach(([evt, fn]) => this.el.removeEventListener(evt, fn));
     this.el.sceneEl.removeEventListener('product-chosen', this.onProduct);
   },

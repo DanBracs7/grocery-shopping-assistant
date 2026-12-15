@@ -19,6 +19,12 @@ AFRAME.registerComponent('hover-highlight', {
     this.saved = new Map(); // material -> original emissive colour
     this.onEnter = (evt) => {
       if (evt.target.closest('[hint-card]')) return; // hovering a hint button is not hovering us
+      // AI-generated (Claude, 2026-12-15): ignore a second ray while already highlighted - not adapted
+      // Bug found in our Quest test (26.11): with two rays on the same object (left + right
+      // controller, or controller + gaze) every extra mouseenter saved the already enlarged
+      // scale as the "original" one, so the milk grew by 5% each time and never shrank back.
+      if (this.saved.size) return;
+      // End of AI-generated code
       this.base.copy(this.el.object3D.scale);
       this.el.object3D.scale.multiplyScalar(this.data.scale);
       this.el.object3D.traverse((o) => {
