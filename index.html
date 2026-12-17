@@ -1,10 +1,11 @@
 <!doctype html>
+<!-- AI-generated (Claude, 2026-12-17): landing page of our project; the styles come from the course template (not adapted) -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
-    <title>Kitchen Assistant · HCI A-Frame tutorial</title>
+    <title>Grocery Shopping Assistant · Group X</title>
     <style>
       body {
         margin: 0;
@@ -27,6 +28,12 @@
         color: #aab3c2;
         line-height: 1.5;
       }
+      p.credit {
+        font-size: 0.9rem;
+      }
+      p.credit a {
+        color: #aab3c2;
+      }
       a.stage {
         display: block;
         margin: 20px 0;
@@ -48,12 +55,6 @@
       a.stage:focus {
         filter: brightness(1.2);
       }
-      #s1 {
-        background: #2f6fb5;
-      }
-      #s2 {
-        background: #2f8f5b;
-      }
       #s3 {
         background: #b5652f;
       }
@@ -61,27 +62,17 @@
   </head>
   <body>
     <main>
-      <h1>Kitchen Assistant</h1>
-      <p>A smart-glasses assistant shows up as small hint cards. Two stages, one kitchen.</p>
+      <h1>Grocery Shopping Assistant</h1>
+      <p>Group X · Introduction to Human-Computer Interaction, WiSe 2026/27, TU Berlin</p>
       <a class="stage" id="s3" href="grocery/">
-        Grocery Shopping Assistant
-        <small>Our prototype: compare the milks on the shelf and pick one</small>
+        Open the prototype
+        <small>Compare the milks on the shelf and pick one</small>
       </a>
-      <a class="stage" id="s1" href="stage-1/">
-        Stage 1 · Positioning
-        <small>Where does the assistant's information live?</small>
-      </a>
-      <a class="stage" id="s2" href="stage-2/">
-        Stage 2 · Interaction
-        <small>How do I summon, act on and dismiss it?</small>
-      </a>
-      <p>
-        Tip: add
-        <code>?debug=1</code>
-        or
-        <code>?input=gaze</code>
-        to a stage URL.
+      <p class="credit">
+        Built on the course template
+        <a href="https://github.com/HCI-TUB/hci-intro-a-frame">HCI-TUB/hci-intro-a-frame</a>
       </p>
     </main>
   </body>
+  <!-- End of AI-generated code -->
 </html>

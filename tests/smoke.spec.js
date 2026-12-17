@@ -27,7 +27,9 @@ test.use({ deviceScaleFactor: 2 });
 
 test('landing page', async ({ page }) => {
   const { problems, external } = await open(page, '/');
-  await expect(page.locator('a.stage')).toHaveCount(3); // stage 1, stage 2 + our grocery prototype
+  // AI-generated (Claude, 2026-12-17): our landing page has one link, to the prototype (not adapted)
+  await expect(page.locator('a.stage')).toHaveCount(1);
+  // End of AI-generated code
   expect(problems).toEqual([]);
   expect(external).toEqual([]);
   await shot(page, 'landing');
