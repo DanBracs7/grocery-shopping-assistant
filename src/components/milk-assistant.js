@@ -110,7 +110,7 @@ AFRAME.registerComponent('milk-assistant', {
       // Storyboard step 1: the user walks down the aisle with the shopping list. The comparison
       // starts a few metres before the shelf, so the choice is made while walking and the
       // arrows (step 5) then lead the user to the product, as in the user journey.
-      this.setState('waiting', 'Milk', 'Walk down the aisle.\nI compare the milks when you get close.', []);
+      this.setState('waiting', 'Milk', 'Walk down the aisle.\nI compare the milks near the shelf.', []);
     } else {
       this.analyse();
     }
