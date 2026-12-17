@@ -27,6 +27,7 @@ AFRAME.registerComponent('hint-card', {
     accent: { type: 'color', default: '#4da3ff' }, // stripe on the left edge
     width: { default: 0.5 }, // metres
     height: { default: 0.18 },
+    opacity: { default: 0.85 }, // panel background, 1 = solid (AI-generated, Claude, 2026-12-17)
   },
 
   init() {
@@ -35,7 +36,7 @@ AFRAME.registerComponent('hint-card', {
     // Dark translucent rounded panel (a plain three.js mesh attached to this entity).
     const panel = new THREE.Mesh(
       roundedRect(w, h, 0.02),
-      new THREE.MeshBasicMaterial({ color: '#14181f', transparent: true, opacity: 0.85 }),
+      new THREE.MeshBasicMaterial({ color: '#14181f', transparent: true, opacity: this.data.opacity }),
     );
     this.el.setObject3D('panel', panel);
 
@@ -78,6 +79,7 @@ AFRAME.registerComponent('hint-card', {
       this.layout();
     }
     // End of AI-generated code
+    this.el.getObject3D('panel').material.opacity = d.opacity; // AI-generated line (Claude, 2026-12-17)
     this.stripe.setAttribute('material', { shader: 'flat', color: d.accent });
     this.title.setAttribute('text', 'value', d.title);
     this.body.setAttribute('text', 'value', d.text);

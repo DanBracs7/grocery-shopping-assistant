@@ -1,3 +1,4 @@
+// AI-generated (Claude, 2026-11-26): shopping-cart + cart-follow components - not adapted
 // shopping-cart + cart-follow — a supermarket trolley that rolls along in front of the user.
 //
 // shopping-cart: builds the trolley from simple shapes (basket, frame, handle, wheels) and
@@ -96,3 +97,4 @@ AFRAME.registerComponent('cart-follow', {
     this.el.object3D.rotation.set(0, this.yaw + Math.PI, 0);
   },
 });
+// End of AI-generated code
