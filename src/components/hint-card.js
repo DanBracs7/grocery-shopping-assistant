@@ -71,7 +71,9 @@ AFRAME.registerComponent('hint-card', {
     this.syncButtons();
   },
 
+  // AI-generated (Claude, 2026-12-15): oldData parameter, used below to detect a new size (not adapted)
   update(oldData) {
+    // End of AI-generated code
     const d = this.data;
     // AI-generated (Claude, 2026-12-15): allow resizing at runtime (not adapted)
     // Our assistant panel changes its height per state (short while walking, tall with the
