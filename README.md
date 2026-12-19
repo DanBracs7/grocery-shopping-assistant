@@ -72,14 +72,14 @@ to what smart glasses would use.
 
 | Decision | Why | Source |
 |---|---|---|
-| Only two options, each with one reason and two values | You have less to keep in your head while comparing, and the reason explains the choice | Working memory limits [3]; persona's attitude towards AI [7] |
-| Same number on the card and on the shelf ("1 - Best price") | Nobody has to remember which carton goes with which card | [3] |
+| Only two options, each with one reason and two values | You have less to keep in your head while comparing, and the reason explains the choice | Working memory limits [3]; tight student budgets [6]; persona's attitude towards AI [7] |
+| Same number on the card and on the shelf ("1 - Best price") | Nobody has to remember which carton goes with which card | Working memory limits [3] |
 | Voice commands, repeated back as "You said: ..." | Your hands are busy with the trolley, and in a noisy store the assistant will probably mishear you sometimes | Multiple resource theory [1]; journey stage 4 |
 | Panel follows the user with a delay, 1.1 m away, slightly above eye height | It stays readable and within reach but doesn't cover the milks when you look down. It also works with head gaze | Lecture 6, slides 52 and 60 [4]; our Quest test |
 | Shopping list body-locked, low on the left ("tool belt") | It's always with you, and out of the way until you look at it | Lecture 6, slides 52 and 60 [4]; our Quest test |
 | Panel only as tall as its content | It blocks less of the aisle while you walk | Journey stage 5 ("the display may block his view"); Lecture 6, slide 60 [4] |
 | Arrows on the floor in one continuous line | The eye follows the line to the product | Law of continuation [2] |
-| German labels on the cartons, English names on the tags | This is what our persona actually deals with in a Berlin supermarket | Persona; [5], [6] |
+| German labels on the cartons, English names on the tags | This is what our persona actually deals with in a Berlin supermarket | Persona: one of over 400,000 international students in Germany [5] |
 
 ## Iterations
 
@@ -91,9 +91,24 @@ to what smart glasses would use.
 | v3 | 15.12.2026 | Fixed what we found in the test and added storyboard step 5, which was still missing. New: delayed-follow panel, body-locked list, comparison that starts in the aisle, both options highlighted with matching numbers, "You said", floor arrows, automated tests. |
 | v3.1 | 17.12.2026 | In the browser, the list stayed far to the side, out of view, after a body turn. Now it follows the body instead of the head and comes back to its place in about 3 s. The panels became slightly see-through (opacity 0.6), so the shelf behind them stays visible. |
 
+v3 and v3.1 have only been tested in the desktop browser; our last headset test was on 26 Nov.
+
+## How we used A-Frame and WebXR
+
+The scene is plain A-Frame 1.8, sitting on the course template. We wrote every
+behaviour as an A-Frame component, so one page works in a desktop browser and also, through WebXR,
+in the Quest browser: `immersive-vr` for VR, `immersive-ar` when we want passthrough. A lot came
+straight from the course components: the panels (`hint-card`), following (`lazy-follow`), hover
+feedback, gaze selection, thumbstick walking and the VR/AR buttons. The interaction itself is ours.
+`milk-assistant` is a state machine (see the diagram above); `milk-carton` builds each product out
+of primitives, with no external models; and then there are `shopping-cart`, `guide-arrows` and
+`body-follow`. All input goes through A-Frame's raycaster, so a mouse click on desktop fires the
+same `click` as pointing with `laser-controls` or looking at something with head gaze in the
+headset. Vite builds the site (it has several pages), and GitHub Pages hosts it over https, since
+WebXR won't run without it.
 ## Run it locally
 
-You need git and Node.js 20.19 or newer.
+You need git and Node.js 20.19+ or 22.12+.
 
 ```bash
 git clone https://github.com/DanBracs7/grocery-shopping-assistant.git
@@ -133,7 +148,23 @@ We built the prototype on top of the course template,
 
 ## Use of AI tools
 
-_To be added once the group has reviewed the AI declaration (with a link to `AI.md`)._
+We built this prototype with help from AI agents (Claude Opus 5.5 by Anthropic, used in the
+Claude app). They wrote the code from our storyboard and persona, and from what our Quest test
+showed us; they also fixed the bugs we found and wrote the automated tests. This README and `AI.md`
+started the same way: the agents drafted first versions from our notes and decisions, and we then
+rewrote and edited them ourselves. The concept is ours, and so are the design decisions. We
+reviewed every change before it went into the repository, and we tested every version in the
+browser; our headset test (Meta Quest 3S, 26 Nov) was with v1 and v2.
+
+Created with AI and then changed by hand: `grocery/index.html`, `milk-assistant.js`, `milk-carton.js`.
+Created with AI and used after review and testing: `src/grocery.js`, `shopping-cart.js`,
+`body-follow.js`, `guide-arrows.js`, `tests/grocery.spec.js`, `index.html`.
+Small AI changes in course template files: `hint-card.js`, `hover-highlight.js`, `vite.config.js`,
+`tests/smoke.spec.js`.
+
+AI-written code is marked in the source. It opens with `AI-generated (Claude, date): ... (adapted)` or
+`(not adapted)` and closes with `End of AI-generated code`. "Adapted" means we changed it by hand.
+[AI.md](AI.md) has the rest: which tools we used, the dates, how we worked and what we did ourselves.
 
 ## References
 

@@ -1,4 +1,4 @@
-// AI-generated (Claude, 2026-11-25, 2026-11-26, 2026-12-15, 2026-12-17): milk-assistant component (adapted)
+// AI-generated (Claude, 2026-11-25): milk-assistant component, extended on 2026-11-26, 2026-12-15 and 2026-12-17 (adapted)
 // milk-assistant — the core interaction of our app (storyboard steps 2-6) as a small state machine.
 //
 //   waiting --(user reaches the shelf)--> analysing --(delay)--> options --"Brand 1/2"--> chosen
