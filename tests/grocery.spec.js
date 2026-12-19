@@ -1,4 +1,4 @@
-// AI-generated (Claude, 2026-12-15): smoke tests for our grocery prototype - not adapted
+// AI-generated (Claude, 2026-12-15): smoke tests for our grocery prototype (not adapted)
 // Same approach as smoke.spec.js (production build + vite preview), for /grocery/.
 // The tests drive the scene through its own events instead of clicking pixels: the buttons
 // emit pick-0 / pick-1 / neither / save-it on #assistant, a carton emits click.

@@ -15,7 +15,9 @@ export default defineConfig({
         main: resolve(import.meta.dirname, 'index.html'),
         stage1: resolve(import.meta.dirname, 'stage-1/index.html'),
         stage2: resolve(import.meta.dirname, 'stage-2/index.html'),
+        // AI-generated (Claude, 2026-11-25): build entry for our prototype page (not adapted)
         grocery: resolve(import.meta.dirname, 'grocery/index.html'),
+        // End of AI-generated code
       },
     },
   },

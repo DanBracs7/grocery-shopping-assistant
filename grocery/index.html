@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- AI-generated (Claude, 2026-11-25, 2026-11-26, 2026-12-15, 2026-12-17): scene of our prototype (adapted) -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -38,14 +39,12 @@
       <a-entity light="type: directional; intensity: 0.7" position="1 3 2"></a-entity>
 
       <!-- CAMERA RIG, same as in the course example (trigger = click, left thumbstick = walk). -->
-      <!-- AI-generated line (Claude, 2026-11-26): start 4.5 m back, in front of the aisle shelves - not adapted -->
       <a-entity id="rig" position="0 0 4.5" wasd-controls thumbstick-move="hand: #left-hand">
         <a-entity id="head" camera position="0 1.6 0" look-controls></a-entity>
         <a-entity id="left-hand" laser-controls="hand: left" raycaster="objects: .interactive"></a-entity>
         <a-entity id="right-hand" laser-controls="hand: right" raycaster="objects: .interactive"></a-entity>
       </a-entity>
 
-      <!-- AI-generated (Claude, 2026-12-15): assistant panel + shopping list anchoring - not adapted -->
       <!-- THE ASSISTANT: follows you with a delay (lazy-follow), 1.1 m away and 15 cm above eye
            height (just high enough that the milk shelf stays visible below it from the aisle).
            Lecture 6: UI at about 60-120 cm, not too high; a HUD can have "simulated inertia".
@@ -53,8 +52,7 @@
            it covered the milks, and head gaze could not reach its buttons. Now it turns with you
            left/right but keeps its height when you look down at the shelf or at the list.
            deadZone = how far you can look away before it follows (0-5 almost head-locked, 30 calm). -->
-      <!-- AI-generated (Claude, 2026-12-17): panel opacity 0.6 - not adapted
-           Panels and option cards are slightly see-through (before 0.85 / solid), so the products
+      <!-- Panels and option cards are slightly see-through (before 0.85 / solid), so the products
            behind them stay visible (Lecture 6, slide 12: situational awareness of the environment). -->
       <a-entity
         id="assistant"
@@ -78,11 +76,10 @@
 
       <!-- SHOPPING LIST: body-locked, low on the left, like a "tool belt" (Lecture 6: body-
            stabilised content; anchor frequent controls to the body). It comes along when you walk
-           or turn your whole body, but not when you only move your head (deadZone: 60), so it is
-           not always in view: look down-left (about waist height) to read it. Quest test 26.11:
-           head-locked in front of the eyes it was in the way.
-           AI-generated (Claude, 2026-12-17), compared in the browser by us, not adapted:
-           body-follow instead of lazy-follow - see src/components/body-follow.js. -->
+           or turn your whole body, but not when you only move your head, so it is not always in
+           view: look down-left (about waist height) to read it. Quest test 26.11: head-locked in
+           front of the eyes it was in the way. Since 17.12 it follows the body (body-follow, see
+           src/components/body-follow.js): with lazy-follow it stayed far to the side after a body turn. -->
       <a-entity id="list-anchor" body-follow="distance: 0.75; height: -0.65">
         <a-entity
           id="shopping-list"
@@ -94,16 +91,13 @@
 
       <!-- GUIDANCE (storyboard step 5): chevrons on the floor lead to the chosen milk. -->
       <a-entity id="guide" guide-arrows></a-entity>
-      <!-- End of AI-generated code -->
 
-      <!-- AI-generated (Claude, 2026-11-26): shopping trolley + longer floor - not adapted -->
       <!-- SHOPPING TROLLEY: rolls along on the floor in front of the user (cart-follow).
            The chosen milk is put in here when the user clicks it on the shelf. -->
       <a-entity id="cart" shopping-cart cart-follow="distance: 0.85; deadZone: 35"></a-entity>
 
       <!-- ROOM: hidden in passthrough AR (hide-on-enter-ar), the shelf stays. -->
       <a-plane id="floor" hide-on-enter-ar rotation="-90 0 0" position="0 0 1.5" width="6" height="9" color="#8f9aa8"></a-plane>
-      <!-- End of AI-generated code -->
       <a-plane id="wall" hide-on-enter-ar position="0 1.5 -1.6" width="6" height="3" color="#e8e1d5"></a-plane>
 
       <!-- SHELF: 1.3 m in front of the user. Boards at 0.4 / 0.9 / 1.4 m. The milks are on the middle board. -->
@@ -139,7 +133,6 @@
         <a-box position="0.72 1.54 0" width="0.18" height="0.26" depth="0.06" color="#6b8f3f"></a-box>
       </a-entity>
 
-      <!-- AI-generated (Claude, 2026-11-26): aisle shelves - not adapted -->
       <!-- AISLE SHELVES (decoration only, not interactive): the user now starts 2.5 m further back
            and walks between these two shelves to reach the milk shelf. They are turned 90 degrees
            so their fronts face the aisle. -->
@@ -212,8 +205,8 @@
         <a-box position="-0.3 1.5 0" width="0.2" height="0.18" depth="0.1" color="#d9694f"></a-box>
         <a-box position="0.3 1.5 0" width="0.2" height="0.18" depth="0.1" color="#8fb86d"></a-box>
       </a-entity>
-      <!-- End of AI-generated code -->
 
     </a-scene>
   </body>
+  <!-- End of AI-generated code -->
 </html>
