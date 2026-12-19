@@ -1,4 +1,4 @@
-// AI-generated (Claude, 2026-12-15): guide-arrows component - reviewed and tested by us, not adapted
+// AI-generated (Claude, 2026-12-15): guide-arrows component (not adapted)
 //
 // guide-arrows — storyboard step 5 ("the agent guides the user to the product"): a row of
 // chevrons on the floor that leads to the chosen milk, plus a small arrow above the carton.

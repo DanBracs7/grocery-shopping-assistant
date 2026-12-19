@@ -1,4 +1,4 @@
-// AI-generated (Claude, 2026-11-26): shopping-cart + cart-follow components - not adapted
+// AI-generated (Claude, 2026-11-26): shopping-cart + cart-follow components (not adapted)
 // shopping-cart + cart-follow — a supermarket trolley that rolls along in front of the user.
 //
 // shopping-cart: builds the trolley from simple shapes (basket, frame, handle, wheels) and

@@ -27,7 +27,9 @@ AFRAME.registerComponent('hint-card', {
     accent: { type: 'color', default: '#4da3ff' }, // stripe on the left edge
     width: { default: 0.5 }, // metres
     height: { default: 0.18 },
-    opacity: { default: 0.85 }, // panel background, 1 = solid (AI-generated, Claude, 2026-12-17)
+    // AI-generated (Claude, 2026-12-17): panel opacity as a property (not adapted)
+    opacity: { default: 0.85 }, // panel background, 1 = solid
+    // End of AI-generated code
   },
 
   init() {
@@ -36,7 +38,9 @@ AFRAME.registerComponent('hint-card', {
     // Dark translucent rounded panel (a plain three.js mesh attached to this entity).
     const panel = new THREE.Mesh(
       roundedRect(w, h, 0.02),
+      // AI-generated (Claude, 2026-12-17): opacity from the property (not adapted)
       new THREE.MeshBasicMaterial({ color: '#14181f', transparent: true, opacity: this.data.opacity }),
+      // End of AI-generated code
     );
     this.el.setObject3D('panel', panel);
 
@@ -69,7 +73,7 @@ AFRAME.registerComponent('hint-card', {
 
   update(oldData) {
     const d = this.data;
-    // AI-generated (Claude, 2026-12-15): allow resizing at runtime - not adapted
+    // AI-generated (Claude, 2026-12-15): allow resizing at runtime (not adapted)
     // Our assistant panel changes its height per state (short while walking, tall with the
     // option cards), so the size must be changeable after init, not only in init.
     if (
@@ -79,14 +83,16 @@ AFRAME.registerComponent('hint-card', {
       this.layout();
     }
     // End of AI-generated code
-    this.el.getObject3D('panel').material.opacity = d.opacity; // AI-generated line (Claude, 2026-12-17)
+    // AI-generated (Claude, 2026-12-17): opacity can change at runtime (not adapted)
+    this.el.getObject3D('panel').material.opacity = d.opacity;
+    // End of AI-generated code
     this.stripe.setAttribute('material', { shader: 'flat', color: d.accent });
     this.title.setAttribute('text', 'value', d.title);
     this.body.setAttribute('text', 'value', d.text);
     this.tagEl.setAttribute('text', { value: d.tag.toUpperCase(), color: d.accent });
   },
 
-  // AI-generated (Claude, 2026-12-15): rebuild panel, stripe and text positions for a new size - not adapted
+  // AI-generated (Claude, 2026-12-15): rebuild panel, stripe and text positions for a new size (not adapted)
   layout() {
     const { width: w, height: h } = this.data;
     const panel = this.el.getObject3D('panel');

@@ -1,4 +1,4 @@
-// AI-generated (Claude, 2026-12-17): body-follow component - compared in the browser by us, not adapted
+// AI-generated (Claude, 2026-12-17): body-follow component (not adapted)
 //
 // Problem: lazy-follow measured the dead zone around the head, so the shopping list came in
 // front of the user when he turned his head, stayed behind when he turned his body, and then

@@ -1,3 +1,4 @@
+// AI-generated (Claude, 2026-11-25): milk-carton component (adapted)
 // milk-carton — one product on the shelf: a carton with its (German) label, an invisible hit box,
 // a blue highlight frame and a small tag that the assistant fills in (object-anchored label).
 //
@@ -110,3 +111,4 @@ AFRAME.registerComponent('milk-carton', {
     this.el.removeEventListener('click', this.onClick);
   },
 });
+// End of AI-generated code

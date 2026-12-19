@@ -89,6 +89,7 @@ to what smart glasses would use.
 | v2 | 26.11.2026 | Added the aisle and the trolley. Option cards moved into a head-locked panel, the list became head-locked too, and the chosen milk now goes into the trolley. |
 | Test | 26.11.2026 | We tried both versions on a Meta Quest 3S, also in AR. A milk grew every time we pointed at it, the head-locked panel was too high and hard to read, and we wanted the list to hang low and follow the body. A later check on the desktop showed two more problems with the head-locked panel: lowered, it covered the milks, and head gaze could never reach its buttons. |
 | v3 | 15.12.2026 | Fixed what we found in the test and added storyboard step 5, which was still missing. New: delayed-follow panel, body-locked list, comparison that starts in the aisle, both options highlighted with matching numbers, "You said", floor arrows, automated tests. |
+| v3.1 | 17.12.2026 | In the browser, the list stayed far to the side, out of view, after a body turn. Now it follows the body instead of the head and comes back to its place in about 3 s. The panels became slightly see-through (opacity 0.6), so the shelf behind them stays visible. |
 
 ## Run it locally
 
@@ -122,8 +123,9 @@ We built the prototype on top of the course template,
 | `src/components/milk-assistant.js` | The core interaction, written as a state machine (see the diagram above) | ours |
 | `src/components/shopping-cart.js` | The trolley and how it follows the user | ours |
 | `src/components/guide-arrows.js` | The arrows to the chosen milk (step 5) | ours |
+| `src/components/body-follow.js` | How the shopping list follows the body ("tool belt") | ours |
 | `tests/grocery.spec.js` | Tests for our prototype | ours |
-| `src/components/hint-card.js`, `hover-highlight.js` | Panels and hover effect | course template, changed by us (resizable panel; hover fix) |
+| `src/components/hint-card.js`, `hover-highlight.js` | Panels and hover effect | course template, changed by us (resizable panel, adjustable opacity; hover fix) |
 | `index.html` | Landing page with the link to our prototype | ours (styles from the course template) |
 | `vite.config.js`, `tests/smoke.spec.js` | Build config, course tests | course template, changed by us (entry for `/grocery/`, landing page test) |
 | `stage-1/`, `stage-2/`, other `src/components/`, `src/utils/`, `public/fonts/` | Course examples (no longer linked from the landing page) and shared components | course template, unchanged |
